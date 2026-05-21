@@ -28,6 +28,14 @@ def response_schema(template_type: str) -> tuple[str, dict[str, Any]]:
     )
 
 
+def validate_structured_response(text: str, template_type: str) -> None:
+    data = json.loads(text.strip())
+    if template_type == "comparison":
+        VisualSimilarityEvaluationOutput(**data)
+    else:
+        BrandMulticlassRecognitionOutput(**data)
+
+
 async def query_vllm_async(
     messages: list[dict[str, Any]],
     model_id: str,
@@ -76,8 +84,18 @@ async def query_vllm_async(
                     text = await resp.text()
                     if resp.status == 200:
                         data = json.loads(text)
-                        return data["choices"][0]["message"]["content"]
-                    last_err = RuntimeError(f"HTTP {resp.status}: {text[:500]}")
+                        content = data["choices"][0]["message"]["content"]
+                        try:
+                            validate_structured_response(content, template_type)
+                        except Exception as exc:  # noqa: BLE001
+                            last_err = RuntimeError(
+                                "Invalid structured VLM response: "
+                                f"{exc}; raw={content[:300]}"
+                            )
+                        else:
+                            return content
+                    else:
+                        last_err = RuntimeError(f"HTTP {resp.status}: {text[:500]}")
         except (
             aiohttp.ClientError,
             asyncio.TimeoutError,

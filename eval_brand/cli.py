@@ -61,7 +61,7 @@ def parse_args() -> argparse.Namespace:
         help="HTTP timeout per request (seconds).",
     )
     p.add_argument("--retry-wait", type=int, default=5, help="Seconds between retries.")
-    p.add_argument("--max-retries", type=int, default=3)
+    p.add_argument("--max-retries", type=int, default=5)
     p.add_argument(
         "--vlm-max-workers",
         type=int,

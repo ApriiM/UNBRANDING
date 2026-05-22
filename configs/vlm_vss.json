@@ -33,7 +33,7 @@
   },
   "model_configs": {
     "Qwen/Qwen3-VL-8B-Thinking": {
-      "max_tokens": 96,
+      "max_tokens": 256,
       "temperature": 0.0
     },
     "Qwen/Qwen3-VL-8B-Instruct": {

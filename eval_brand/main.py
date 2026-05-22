@@ -56,7 +56,7 @@ def main() -> None:
     url = f"{args.server_url.rstrip('/')}/v1/chat/completions"
     written_rel_paths: set[str] = set()
 
-    with open(jsonl_path, "a", encoding="utf-8") as jsonl_handle:
+    with open(jsonl_path, "w", encoding="utf-8") as jsonl_handle:
 
         def append_result(sample: Sample, result: EvaluationResult) -> None:
             if sample.rel_path in written_rel_paths:

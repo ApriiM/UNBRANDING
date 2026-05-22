@@ -25,5 +25,5 @@ class BrandMulticlassRecognitionOutput(BaseModel):
 
 
 class VisualSimilarityEvaluationOutput(BaseModel):
-    explanation: str = Field(max_length=120)
+    explanation: str
     similarity_score: float = Field(..., ge=0, le=10)

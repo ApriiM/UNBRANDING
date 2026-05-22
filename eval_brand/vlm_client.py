@@ -28,26 +28,12 @@ def response_schema(template_type: str) -> tuple[str, dict[str, Any]]:
     )
 
 
-def _load_json_with_closing_brace_repair(text: str) -> tuple[dict[str, Any], str]:
-    stripped = text.strip()
-    try:
-        data = json.loads(stripped)
-        return data, stripped
-    except json.JSONDecodeError:
-        pass
-
-    repaired = f"{stripped}}}"
-    data = json.loads(repaired)
-    return data, repaired
-
-
-def normalize_structured_response(text: str, template_type: str) -> str:
-    data, normalized = _load_json_with_closing_brace_repair(text)
+def validate_structured_response(text: str, template_type: str) -> None:
+    data = json.loads(text.strip())
     if template_type == "comparison":
         VisualSimilarityEvaluationOutput(**data)
     else:
         BrandMulticlassRecognitionOutput(**data)
-    return normalized
 
 
 async def query_vllm_async(
@@ -100,10 +86,7 @@ async def query_vllm_async(
                         data = json.loads(text)
                         content = data["choices"][0]["message"]["content"]
                         try:
-                            content = normalize_structured_response(
-                                content,
-                                template_type,
-                            )
+                            validate_structured_response(content, template_type)
                         except Exception as exc:  # noqa: BLE001
                             last_err = RuntimeError(
                                 "Invalid structured VLM response: "
